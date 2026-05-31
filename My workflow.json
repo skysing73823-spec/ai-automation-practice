@@ -1,0 +1,220 @@
+{
+  "name": "Ski Booking & Automation System (Open Source Template)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "list",
+          "cachedResultName": "滑雪預約報名資料_開源範本"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_GID_HERE",
+          "mode": "list",
+          "cachedResultName": "表單回覆 1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -112
+      ],
+      "id": "facd2774-dbc3-49e9-8835-088cd5f28788",
+      "name": "Google Sheets Trigger1"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_HERE@example.com",
+        "subject": "【新預約通知】滑雪課程紀錄",
+        "message": "=您好，系統收到新的滑雪課程預約：\n上課日期：{{ $('Google Sheets Trigger1').item.json['  上課開始日期  '] }}\n客戶姓名：{{ $('Google Sheets Trigger1').item.json['  姓名  '] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -240
+      ],
+      "id": "20104e72-8d54-46f7-b288-18d330bacce5",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "to": "YOUR_LINE_USER_ID_HERE",
+        "messages": {
+          "values": [
+            {
+              "text": "= Ski Coach Notification \n預約時間：{{ $('Google Sheets Trigger1').item.json['  上課開始日期  '] }}\n姓名：{{ $('Google Sheets Trigger1').item.json['  姓名  '] }}\nLINE：{{ $json[\"LINE ID\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "@aotoki/n8n-nodes-line-messaging.lineMessaging",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -112
+      ],
+      "id": "c7054117-230c-42c7-a3b4-0563bc535fa7",
+      "name": "Line Messaging"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "48bc969c-9bdd-472e-8af0-6dbcf9fb2d9d",
+              "leftValue": "={{ $('Google Sheets Trigger1').item.json['核款狀態'] }}",
+              "rightValue": "已收到匯款",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "9770c339-0ee8-43a1-9dd0-4edd1ef30cfc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "list",
+          "cachedResultName": "滑雪預約報名資料_開源範本"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_CONFIRMED_SHEET_GID_HERE",
+          "mode": "list",
+          "cachedResultName": "Confirmed_Bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "  姓名  ": "={{ $('Google Sheets Trigger1').item.json['  姓名  '] }}",
+            "  上課開始日期  ": "={{ $('Google Sheets Trigger1').item.json['  上課開始日期  '] }}",
+            "LINE ID": "={{ $('Google Sheets Trigger1').item.json['LINE ID'] }}",
+            "Email": "={{ $('Google Sheets Trigger1').item.json['Email'] }}",
+            "聯絡電話  ": "={{ $('Google Sheets Trigger1').item.json['聯絡電話  '] }}",
+            "地點": "={{ $('Google Sheets Trigger1').item.json['地點'] }}",
+            "天數": "={{ $('Google Sheets Trigger1').item.json['天數'] }}",
+            "備註：其他需求  ": "={{ $('Google Sheets Trigger1').item.json['備註：其他需求  '] }}",
+            "核款狀態": "={{ $('Google Sheets Trigger1').item.json['核款狀態'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "時間戳記", "displayName": "時間戳記", "type": "string" },
+            { "id": "  姓名  ", "displayName": "  姓名  ", "type": "string" },
+            { "id": "LINE ID", "displayName": "LINE ID", "type": "string" },
+            { "id": "聯絡電話  ", "displayName": "聯絡電話  ", "type": "string" },
+            { "id": "Email", "displayName": "Email", "type": "string" },
+            { "id": "  上課開始日期  ", "displayName": "  上課開始日期  ", "type": "string" },
+            { "id": "地點", "displayName": "地點", "type": "string" },
+            { "id": "天數", "displayName": "天數", "type": "string" },
+            { "id": "備註：其他需求  ", "displayName": "備註：其他需求  ", "type": "string" },
+            { "id": "核款狀態", "displayName": "核款狀態", "type": "string" },
+            { "id": "同步狀態", "displayName": "同步狀態", "type": "string" }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1456,
+        -16
+      ],
+      "id": "ed490424-7bfd-4cb9-96f3-03a82782badf",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "list",
+          "cachedResultName": "滑雪預約報名資料_開源範本"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_GID_HERE",
+          "mode": "list",
+          "cachedResultName": "表單回覆 1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "時間戳記": "={{ $('Google Sheets Trigger1').item.json['時間戳記'] }}",
+            "同步狀態": "=已同步"
+          },
+          "matchingColumns": [
+            "時間戳記"
+          ],
+          "schema": [
+            { "id": "時間戳記", "displayName": "時間戳記", "type": "string" },
+            { "id": "同步狀態", "displayName": "同步狀態", "type": "string" }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        -16
+      ],
+      "id": "d8a43cdf-4b1a-4406-bac6-c8986b0e395b",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_CALENDAR_ID_HERE@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "滑雪"
+        },
+        "start": "={{ (() => { const raw = $('Google Sheets Trigger1').item.json['  上課開始日期  ']; if (raw && !isNaN(Number(raw)) && Number(raw) > 10000) { const d = new Date(Math.round((Number(raw) - 25569) * 86400 * 1000)); const yyyy = d.getUTCFullYear(); const mm = String(d.getUTCMonth()+1).padStart(2,'0'); const dd = String(d.getUTCDate()).padStart(2,'0'); return `${yyyy}-${mm}-${dd}`; } return raw; })() }}",
+        "end": "={{ (() => { const raw = $('Google Sheets Trigger1').item.json['  上課開始日期  ']; if (raw && !isNaN(Number(raw)) && Number(raw) > 10000) { const d = new Date(Math.round((Number(raw) - 25569) * 86400 * 1000)); const yyyy = d.getUTCFullYear(); const mm = String(d.getUTCMonth()+1).padStart(2,'0'); const dd = String(d.getUTCDate()).padStart(2,'0'); return `${yyyy}-${mm}-${dd}`; } return raw; })() }}",
+        "additionalFields": {
+          "allday": "yes",
+          "summary": "=🎿 滑雪課程-{{ $('Google Sheets Trigger1').item.json['  姓名  '] }}"
+        }
+      },
+      "type": "n8n-nodes-
